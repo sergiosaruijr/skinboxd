@@ -27,14 +27,12 @@ export default async function PerfilPage({ params }: { params: Promise<{ id: str
   return (
     <main className="min-h-screen bg-[#2D2D2D] flex flex-col text-white">
       {/* Capa com degradê da marca */}
-      <div className="relative h-[230px] bg-[linear-gradient(135deg,#CC0003_0%,#A85A5A_55%,#58C4E2_130%)]">
-        <div className="absolute -left-10 top-24 size-40 rounded-full bg-white/10" />
-        <div className="absolute right-6 top-10 size-20 rounded-full bg-white/10" />
+      <div className="relative h-[200px] bg-[linear-gradient(135deg,#CC0003_0%,#A85A5A_55%,#58C4E2_130%)] md:h-[240px]">
         <div className="relative"><TopBar claro voltar /></div>
       </div>
 
-      <section className="-mt-[70px] flex flex-col items-center px-6 text-center">
-        <div className="relative z-10 size-[130px] rounded-full border-[5px] border-[#2D2D2D] bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C]" />
+      <section className="mx-auto -mt-[65px] flex w-full max-w-2xl flex-col items-center px-6 text-center">
+        <div className="relative z-10 size-[130px] rounded-full border-[5px] border-[#2D2D2D] shadow-[0_10px_30px_#00000060] bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C]" />
         <h1 className="pt-3 font-syne text-[26px] font-bold">{usuario.apelido}</h1>
 
         <div className="mt-6 flex w-full rounded-[22px] bg-white/[0.07] py-4">
@@ -60,7 +58,7 @@ export default async function PerfilPage({ params }: { params: Promise<{ id: str
         </div>
       </section>
 
-      <section className="px-6 pt-8">
+      <section className="mx-auto w-full max-w-2xl px-6 pt-8">
         <div className="flex gap-6 border-b border-white/10 font-syne text-[15px] font-semibold">
           <span className="border-b-[3px] border-[#CC0003] pb-2">Resenhas</span>
           <span className="pb-2 text-white/40">Rotina</span>

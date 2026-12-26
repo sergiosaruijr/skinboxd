@@ -40,9 +40,9 @@ export function TopBar({ claro = false, voltar = false }: { claro?: boolean; vol
   }, []);
 
   return (
-    <header className={`relative z-30 flex items-center justify-between px-5 pb-3 pt-14 ${cor}`}>
+    <header className={`relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pb-3 pt-14 md:pb-5 md:pt-8 ${cor}`}>
       {voltar ? (
-        <button onClick={() => router.back()} aria-label="Voltar" className="flex size-11 items-center justify-center rounded-full bg-black/10 backdrop-blur">
+        <button onClick={() => router.back()} aria-label="Voltar" className="flex size-11 md:size-12 items-center justify-center rounded-full bg-black/10 backdrop-blur">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 5l-7 7 7 7" />
           </svg>
@@ -55,7 +55,7 @@ export function TopBar({ claro = false, voltar = false }: { claro?: boolean; vol
         </button>
       )}
 
-      <Link href="/home" className="font-syne text-[22px] font-extrabold uppercase tracking-wide">
+      <Link href="/home" className="font-syne text-[22px] font-extrabold uppercase tracking-wide md:text-[30px]">
         SkinBoxd
       </Link>
 
@@ -65,7 +65,7 @@ export function TopBar({ claro = false, voltar = false }: { claro?: boolean; vol
           onClick={() => setConta((v) => !v)}
           aria-label="Minha conta"
           aria-expanded={conta}
-          className="size-11 rounded-full border-2 border-white bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C] shadow-md"
+          className="size-11 md:size-12 rounded-full border-2 border-white bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C] shadow-md"
         />
         {conta && (
           <>

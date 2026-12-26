@@ -18,6 +18,69 @@ const PASSOS: { chave: Chave; titulo: string; ajuda: string; varias: boolean; ob
   { chave: "clima", titulo: "Como é o clima onde você mora?", ajuda: "Usamos só o clima, nunca sua localização", varias: false, obrigatorio: false },
 ];
 
+// Explicações do botão "?" de cada pergunta.
+const AJUDA: Record<Chave, { intro: string; itens: Record<string, string> }> = {
+  tipo: {
+    intro: "Observe sua pele umas 2 horas depois de lavar o rosto, sem passar nada.",
+    itens: {
+      Oleosa: "Brilho no rosto todo e poros mais visíveis.",
+      Mista: "Oleosa na zona T (testa, nariz e queixo) e normal ou seca nas bochechas.",
+      Seca: "Repuxa, descasca ou fica áspera, quase sem brilho.",
+      Normal: "Nem brilho demais nem repuxando, sem grandes incômodos.",
+    },
+  },
+  sensibilidade: {
+    intro: "Pense em como sua pele reage a produtos novos.",
+    itens: {
+      Sensível: "Arde, coça ou fica vermelha com facilidade, principalmente com perfume ou ácidos.",
+      "Não sensível": "Raramente reage a produtos novos.",
+    },
+  },
+  subtom: {
+    intro: "É a cor por baixo do tom da pele. Ajuda a escolher base e corretivo. Olhe as veias do pulso na luz natural.",
+    itens: {
+      Frio: "Veias mais azuladas; prata costuma combinar melhor.",
+      Quente: "Veias mais esverdeadas; dourado costuma combinar melhor.",
+      Neutro: "Difícil dizer; prata e dourado combinam.",
+      Oliva: "Fundo levemente esverdeado ou acinzentado.",
+      "Não sei": "Tudo bem! Dá para mudar depois.",
+    },
+  },
+  preocupacoes: {
+    intro: "O que você quer melhorar ou acompanhar na pele.",
+    itens: {
+      Acne: "Espinhas, cravos ou inflamações.",
+      Manchas: "Marcas escuras de acne, sol ou melasma.",
+      Rosácea: "Vermelhidão que vai e volta, às vezes com ardência.",
+      Poros: "Poros dilatados ou aparentes.",
+      Linhas: "Linhas finas e sinais de idade.",
+      Desidratação: "Falta de água: pele sem viço, mesmo podendo ser oleosa.",
+      Olheiras: "Escurecimento ou inchaço embaixo dos olhos.",
+    },
+  },
+  ativos: {
+    intro: "Ingredientes fortes que você usa hoje. Isso muda como outros produtos reagem na sua pele.",
+    itens: {
+      "Ácido salicílico": "Limpa os poros; comum para acne e oleosidade.",
+      "Ácido glicólico": "Esfolia a superfície; ajuda em textura e manchas.",
+      "Ácido azelaico": "Ajuda em manchas, acne e rosácea.",
+      Retinol: "Renovação da pele; textura, linhas e acne.",
+      Tretinoína: "Versão de receita, mais forte que o retinol.",
+      Niacinamida: "Controla oleosidade e fortalece a barreira da pele.",
+      "Vitamina C": "Antioxidante; ajuda no viço e nas manchas.",
+    },
+  },
+  clima: {
+    intro: "O clima de onde você mora muda como os produtos funcionam. Usamos só isso, nunca sua localização.",
+    itens: {
+      Úmido: "Calor e umidade, como no litoral.",
+      Seco: "Ar seco, pouca chuva.",
+      Frio: "Temperaturas baixas boa parte do ano.",
+      Varia: "Muda bastante ao longo do ano.",
+    },
+  },
+};
+
 // Ícone simples para cada tipo de pele nos cards grandes.
 const ICONE_TIPO: Record<string, string> = {
   Oleosa: "bg-white/30 border-2 border-white",
@@ -43,6 +106,7 @@ export default function CadastroPage() {
   const [etapa, setEtapa] = useState(0); // 0..5 = perfil de pele; 6 = resumo (a conta é criada no painel da tela de entrada)
   const [respostas, setRespostas] = useState<Partial<Record<Chave, string[]>>>({});
   const [editando, setEditando] = useState(false);
+  const [ajuda, setAjuda] = useState(false);
   const router = useRouter();
   const total = PASSOS.length;
 
@@ -111,12 +175,9 @@ export default function CadastroPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#2D2D2D] text-white">
       <Fundo />
-      <div className="relative flex min-h-screen flex-col px-7 pb-10">
-        <div className="flex items-center justify-between pt-14">
-          <span className="font-syne text-[26px] font-extrabold text-[#CC0003]">SKINBOXD</span>
-          {!passo.obrigatorio && (
-            <button onClick={() => (etapa === total - 1 ? concluir() : setEtapa(etapa + 1))} className="font-lexend-exa text-xs text-white/80">Pular</button>
-          )}
+      <div className="relative mx-auto flex min-h-screen max-w-md flex-col px-7 pb-10">
+        <div className="flex justify-center pt-14">
+          <span className="font-syne text-[26px] font-extrabold text-[#CC0003] drop-shadow">SKINBOXD</span>
         </div>
 
         {/* Anel de progresso */}
@@ -129,7 +190,10 @@ export default function CadastroPage() {
           </div>
         </div>
 
-        <h1 className="pt-5 text-center font-syne text-[30px] font-bold leading-tight">{passo.titulo}</h1>
+        <div className="flex items-start justify-center gap-2 pt-5">
+          <h1 className="text-center font-syne text-[30px] font-bold leading-tight">{passo.titulo}</h1>
+          <button onClick={() => setAjuda(true)} aria-label="O que significa cada opção?" className="mt-1.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 font-lexend-exa text-sm font-bold text-white/80">?</button>
+        </div>
         <p className="pt-2 text-center font-lexend-exa text-[11px] text-white/65">{passo.ajuda}</p>
 
         {passo.chave === "tipo" ? (
@@ -181,7 +245,31 @@ export default function CadastroPage() {
             {etapa === total - 1 ? (editando ? "Salvar" : "Concluir") : "Próximo"}
           </button>
         </div>
+        {!passo.obrigatorio && (
+          <button onClick={() => (etapa === total - 1 ? concluir() : setEtapa(etapa + 1))} className="mx-auto mt-4 rounded-full border border-white/25 px-6 py-2 font-lexend-exa text-xs text-white/80">
+            Pular esta pergunta
+          </button>
+        )}
       </div>
+      {ajuda && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-label="Ajuda">
+          <button aria-label="Fechar" onClick={() => setAjuda(false)} className="absolute inset-0 bg-black/60" />
+          <div className="relative max-h-[75vh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-[#2D2D2D] px-6 pb-10 pt-6">
+            <h2 className="font-syne text-xl font-bold">{GRUPOS_TAG[passo.chave].rotulo}</h2>
+            <p className="pt-1 font-lexend-exa text-[11px] text-white/60">{AJUDA[passo.chave].intro}</p>
+            <dl className="flex flex-col gap-3 pt-4">
+              {Object.entries(AJUDA[passo.chave].itens).map(([op, txt]) => (
+                <div key={op}>
+                  <dt className={`inline-block rounded-full px-3 py-1 font-lexend-exa text-[11px] font-medium ${GRUPOS_TAG[passo.chave].classe}`}>{op}</dt>
+                  <dd className="pt-1 font-lexend-exa text-[11px] leading-relaxed text-white/75">{txt}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="pt-4 font-lexend-exa text-[10px] text-white/40">Isto não é orientação médica. Na dúvida, procure um dermatologista.</p>
+            <button onClick={() => setAjuda(false)} className="mt-5 h-12 w-full rounded-[16px] bg-white font-lexend-exa text-sm font-bold text-[#2D2D2D]">Entendi</button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

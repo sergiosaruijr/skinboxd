@@ -115,14 +115,14 @@ export default function GruposPage() {
         <p className="px-5 pt-10 text-center font-lexend-exa text-sm text-white/60">Você ainda não está em nenhum grupo.</p>
       ) : (
         <>
-          <div className="flex items-end justify-between px-5 pt-4">
+          <div className="flex items-center justify-between gap-3 px-5 pt-4">
             <div>
               <h1 className="font-syne text-[28px] font-bold leading-tight">{grupo.nome}</h1>
               <p className="font-lexend-exa text-[10px] text-white/55">
                 {grupo.membros.length} pessoas · admin: {souAdmin ? "você" : grupo.membros.find((m) => m.usuarioId === grupo.adminId)?.apelido}
               </p>
             </div>
-            <button onClick={() => setGerenciar((v) => !v)} className="rounded-full bg-white/10 px-3 py-1.5 font-lexend-exa text-[11px]">
+            <button onClick={() => setGerenciar((v) => !v)} className="shrink-0 rounded-full bg-white/10 px-3 py-1.5 font-lexend-exa text-[11px]">
               {gerenciar ? "Fechar" : souAdmin ? "Gerenciar" : "Opções"}
             </button>
           </div>

@@ -17,6 +17,9 @@ type Dia = { feitos: Record<string, boolean>; checkins: Partial<Record<Turno, Ch
 // Salvo no navegador até o banco entrar: a rotina e o dia de hoje.
 const CHAVE_ROTINA = "skinboxd:rotina";
 const chaveDia = () => `skinboxd:dia:${new Date().toLocaleDateString("sv-SE")}`;
+// Janelas de horário: manhã das 4h às 15h59; noite das 16h às 3h59.
+const FIM_MANHA = 16;
+const abertoAgora = (t: Turno, hora: number) => (t === "manha" ? hora >= 4 && hora < FIM_MANHA : hora >= FIM_MANHA || hora < 4);
 const CORES = ["#D8F3FB", "#F1E4DF", "#FFF1C9", "#F3D3D3", "#E6E0F5", "#DDF2E3"];
 function ler<T>(chave: string, padrao: T): T {
   try {
@@ -55,11 +58,17 @@ export default function RotinaPage() {
   const [camera, setCamera] = useState(false);
   const [editando, setEditando] = useState(false);
   const [novoPasso, setNovoPasso] = useState("");
+  const [hora, setHora] = useState<number | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- o navegador só pode ser lido depois de montar
     setRotina(ler(CHAVE_ROTINA, rotinaExemplo));
     setDia(ler(chaveDia(), { feitos: {}, checkins: {} }));
+    const h = new Date().getHours();
+    setHora(h);
+    setTurno(abertoAgora("noite", h) ? "noite" : "manha");
+    const id = setInterval(() => setHora(new Date().getHours()), 60_000);
+    return () => clearInterval(id);
   }, []);
 
   function mudarDia(novo: Dia) {
@@ -243,11 +252,18 @@ export default function RotinaPage() {
           <>
             <button
               onClick={() => setCamera(true)}
-              className="h-[58px] w-full rounded-[20px] bg-gradient-to-r from-[#CC0003] to-[#AF0003] font-lexend-exa text-lg font-bold text-white shadow-[0_10px_22px_#CC000355] transition-transform active:scale-[0.98]"
+              disabled={hora !== null && !abertoAgora(turno, hora)}
+              className="h-[58px] w-full rounded-[20px] bg-gradient-to-r from-[#CC0003] to-[#AF0003] font-lexend-exa text-lg font-bold text-white shadow-[0_10px_22px_#CC000355] transition-transform active:scale-[0.98] disabled:from-black/20 disabled:to-black/20 disabled:text-black/50 disabled:shadow-none"
             >
-              Check-in da {nomeTurno} 📸
+              {hora !== null && !abertoAgora(turno, hora)
+                ? turno === "manha"
+                  ? "Check-in da manhã encerrado"
+                  : "Check-in da noite abre às 16h"
+                : `Check-in da ${nomeTurno} 📸`}
             </button>
-            <p className="pt-2 text-center font-lexend-exa text-[10px] text-black/50">Foto tirada na hora, só para o seu grupo.</p>
+            <p className="pt-2 text-center font-lexend-exa text-[10px] text-black/50">
+              {turno === "manha" ? "Manhã: das 4h às 15h59." : "Noite: das 16h às 3h59."} Foto tirada na hora, só para o seu grupo.
+            </p>
           </>
         )}
       </div>

@@ -36,10 +36,10 @@ const CATEGORIES = [
   },
   {
     id: "rot",
-    title: "Rotina",
+    title: "Minha rotina",
     imageSrc: "/image/rotina.png",
-    altText: "Categoria Rotina",
-    urlPage: "/makeup",
+    altText: "Minha rotina",
+    urlPage: "/rotina",
   },
 ];
 
@@ -47,7 +47,7 @@ export default function HomePage() {
   return (
     <main className="bg-white/85 w-full min-h-screen flex flex-col">
       <TopBar />
-      <div className="grid grid-cols-2 gap-2 gap-y-4 pl-4.5 pr-4.5 pt-7 pb-28 md:pb-10">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-2 gap-y-4 pl-4.5 pr-4.5 pt-7 pb-28 md:grid-cols-4 md:gap-4 md:pb-14">
         {CATEGORIES.map((category, index) => {
           const isLast = index === CATEGORIES.length - 1;
           return (
@@ -57,7 +57,7 @@ export default function HomePage() {
               imageSrc={category.imageSrc}
               altText={category.altText}
               sizeClassName={
-                isLast ? "col-span-2 aspect-[2/1] h-44" : "aspect-[3/4]"
+                isLast ? "col-span-2 aspect-[2/1] h-44 md:col-span-4 md:aspect-auto md:h-56" : "aspect-[3/4] md:aspect-[4/5]"
               }
               urlPage={category.urlPage}
             />
