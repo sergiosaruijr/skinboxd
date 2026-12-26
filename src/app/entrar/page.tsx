@@ -28,7 +28,7 @@ export default function Entrar() {
           </button>
         </div>
         <p className="mt-3 text-center font-lexend-exa text-[14px] font-bold text-white">
-          Não tem conta? <Link href="#" className="text-[#303030]">Cadastre-se</Link>
+          Não tem conta? <Link href="/cadastro" className="text-[#303030]">Cadastre-se</Link>
         </p>
       </form>
     </main>

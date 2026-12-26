@@ -120,3 +120,37 @@ const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 export function mesAno(iso: string) {
   return `${meses[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 }
+
+// ---- Opções do perfil de pele (listas fixas, para o filtro funcionar) ----
+export const opcoesPele = {
+  tipo: ["Oleosa", "Mista", "Seca", "Normal"],
+  sensibilidade: ["Sensível", "Não sensível"],
+  subtom: ["Frio", "Quente", "Neutro", "Oliva", "Não sei"],
+  preocupacoes: ["Acne", "Manchas", "Rosácea", "Poros", "Linhas", "Desidratação", "Olheiras"],
+  ativos: ["Ácido salicílico", "Ácido glicólico", "Ácido azelaico", "Retinol", "Tretinoína", "Niacinamida", "Vitamina C"],
+  clima: ["Úmido", "Seco", "Frio", "Varia"],
+} as const;
+
+// ---- Rotina (exemplo) ----
+export type PassoRotina = { produtoId?: string; nome: string };
+export const rotinaExemplo: { manha: PassoRotina[]; noite: PassoRotina[] } = {
+  manha: [{ nome: "Sabonete facial" }, { produtoId: "fenty-fat-water", nome: "Fenty Skin - Fat Water" }, { nome: "Protetor solar" }],
+  noite: [{ nome: "Sabonete facial" }, { nome: "Ácido salicílico" }, { nome: "Hidratante" }],
+};
+
+// ---- Grupos e ranking semanal (exemplo) ----
+// Ranking por percentual da rotina cumprida na semana: mais justo para quem entrou depois.
+export type MembroGrupo = { usuarioId: string; apelido: string; feitos: number; possiveis: number; sequencia: number };
+export type Grupo = { id: string; nome: string; membros: MembroGrupo[] };
+
+export const grupos: Grupo[] = [
+  {
+    id: "pele-mista",
+    nome: "Projeto pele mista",
+    membros: [
+      { usuarioId: "ana", apelido: "Ana P.", feitos: 13, possiveis: 14, sequencia: 21 },
+      { usuarioId: "sergio", apelido: "Sergio S.", feitos: 11, possiveis: 14, sequencia: 6 },
+      { usuarioId: "brenda", apelido: "Brenda G.", feitos: 6, possiveis: 8, sequencia: 3 },
+    ],
+  },
+];
