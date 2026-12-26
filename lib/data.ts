@@ -99,3 +99,59 @@ const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 export function mesAno(iso: string) {
   return `${meses[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 }
+
+// ---- Opções do perfil de pele (listas fixas, para o filtro funcionar) ----
+export const opcoesPele = {
+  tipo: ["Oleosa", "Mista", "Seca", "Normal"],
+  sensibilidade: ["Sensível", "Não sensível"],
+  subtom: ["Frio", "Quente", "Neutro", "Oliva", "Não sei"],
+  preocupacoes: ["Acne", "Manchas", "Rosácea", "Poros", "Linhas", "Desidratação", "Olheiras"],
+  ativos: ["Ácido salicílico", "Ácido glicólico", "Ácido azelaico", "Retinol", "Tretinoína", "Niacinamida", "Vitamina C"],
+  clima: ["Úmido", "Seco", "Frio", "Varia"],
+} as const;
+
+// ---- Rotina (exemplo) ----
+export type PassoRotina = { nome: string; produtoId?: string; cor: string };
+export const rotinaExemplo: { manha: PassoRotina[]; noite: PassoRotina[] } = {
+  manha: [
+    { nome: "Sabonete facial", cor: "#D8F3FB" },
+    { nome: "Fenty Skin · Fat Water", produtoId: "fenty-fat-water", cor: "#F1E4DF" },
+    { nome: "Protetor solar", cor: "#FFF1C9" },
+  ],
+  noite: [
+    { nome: "Sabonete facial", cor: "#D8F3FB" },
+    { nome: "Ácido salicílico", cor: "#F3D3D3" },
+    { nome: "Hidratante", cor: "#E6E0F5" },
+  ],
+};
+
+// Semana atual: true = feito, "pausa" = dia de descanso, null = ainda não chegou.
+export const semanaExemplo: (true | "pausa" | "hoje" | null)[] = [true, true, true, "pausa", "hoje", null, null];
+export const sequenciaExemplo = 7;
+
+// ---- Grupos, ranking semanal e desafio (exemplo) ----
+// Ranking pelo percentual da rotina cumprida na semana: mais justo para quem entrou depois.
+export type MembroGrupo = { usuarioId: string; apelido: string; feitos: number; possiveis: number; sequencia: number };
+export type Grupo = {
+  id: string;
+  nome: string;
+  desafio: { titulo: string; dia: number; total: number };
+  membros: MembroGrupo[];
+};
+
+export const grupos: Grupo[] = [
+  {
+    id: "pele-mista",
+    nome: "Projeto pele mista",
+    desafio: { titulo: "30 dias de protetor solar", dia: 12, total: 30 },
+    membros: [
+      { usuarioId: "ana", apelido: "Ana P.", feitos: 13, possiveis: 14, sequencia: 21 },
+      { usuarioId: "sergio", apelido: "Sergio S.", feitos: 11, possiveis: 14, sequencia: 7 },
+      { usuarioId: "brenda", apelido: "Brenda G.", feitos: 6, possiveis: 8, sequencia: 3 },
+      { usuarioId: "lu", apelido: "Lu M.", feitos: 9, possiveis: 14, sequencia: 2 },
+      { usuarioId: "rafa", apelido: "Rafa T.", feitos: 7, possiveis: 14, sequencia: 1 },
+    ],
+  },
+];
+
+export const percentual = (m: MembroGrupo) => Math.round((m.feitos / m.possiveis) * 100);
