@@ -24,8 +24,6 @@ const ICONE_TIPO: Record<string, string> = {
   Normal: "bg-white/30",
 };
 
-const campo =
-  "w-full rounded-xl border border-white/20 bg-white/[0.12] px-4 py-3 font-lexend-exa text-sm text-white outline-none placeholder:text-white/50 focus:border-white/50";
 
 // Fundo comum: foto no topo, escurecendo até o cinza da marca.
 function Fundo() {
@@ -40,39 +38,9 @@ function Fundo() {
 }
 
 export default function CadastroPage() {
-  const [etapa, setEtapa] = useState(-1); // -1 = conta; 0..5 = perfil de pele; 6 = resumo
+  const [etapa, setEtapa] = useState(0); // 0..5 = perfil de pele; 6 = resumo (a conta é criada no painel da tela de entrada)
   const [respostas, setRespostas] = useState<Partial<Record<Chave, string[]>>>({});
   const total = PASSOS.length;
-
-  if (etapa === -1) {
-    return (
-      <main className="relative min-h-screen overflow-hidden bg-[#2D2D2D] text-white">
-        <Fundo />
-        <div className="relative flex min-h-screen flex-col px-7 pb-10">
-          <span className="pt-14 font-syne text-[26px] font-extrabold text-[#CC0003]">SKINBOXD</span>
-          <div className="mt-auto">
-            <h1 className="text-center font-syne text-[30px] font-bold">Criar conta</h1>
-            <p className="pt-2 text-center font-lexend-exa text-[11px] text-white/65">Seu nome real nunca aparece. Escolha um apelido.</p>
-            <form onSubmit={(e) => { e.preventDefault(); setEtapa(0); }} className="flex flex-col gap-3 pt-6">
-              <input required placeholder="Apelido" className={campo} />
-              <input required type="email" placeholder="E-mail" className={campo} />
-              <input required type="password" placeholder="Senha" className={campo} />
-              <label className="flex items-start gap-2 pt-1 font-lexend-exa text-[10px] text-white/75">
-                <input required type="checkbox" className="mt-0.5 accent-[#CC0003]" />
-                Aceito as diretrizes da comunidade: posso criticar qualquer produto, sem ofender pessoas.
-              </label>
-              <button className="mt-2 h-[58px] rounded-[20px] bg-white/90 font-lexend-exa text-xl font-bold text-[#2D2D2D] transition-transform active:scale-[0.98]">
-                Continuar
-              </button>
-            </form>
-            <p className="pt-5 text-center font-lexend-exa text-xs text-white/70">
-              Já tem conta? <Link href="/" className="font-semibold text-[#A6E7F9]">Entrar</Link>
-            </p>
-          </div>
-        </div>
-      </main>
-    );
-  }
 
   if (etapa >= total) {
     const tags = Object.values(respostas).flat();
@@ -174,7 +142,7 @@ export default function CadastroPage() {
         )}
 
         <div className="mt-auto flex gap-3 pt-10">
-          <button onClick={() => setEtapa(etapa - 1)} aria-label="Voltar" className="flex size-[58px] items-center justify-center rounded-[20px] bg-white/10 text-2xl">‹</button>
+          <button onClick={() => (etapa === 0 ? history.back() : setEtapa(etapa - 1))} aria-label="Voltar" className="flex size-[58px] items-center justify-center rounded-[20px] bg-white/10 text-2xl">‹</button>
           <button
             disabled={!podeSeguir}
             onClick={() => setEtapa(etapa + 1)}

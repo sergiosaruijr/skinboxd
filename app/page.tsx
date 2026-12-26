@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showForm, setShowForm] = useState(false);
+  // Entrar e Cadastrar usam o mesmo painel: só troca o conteúdo, sem sair da tela.
+  const [modo, setModo] = useState<"entrar" | "cadastrar">("entrar");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,6 +71,8 @@ export default function LoginPage() {
               borderRadius: "1rem",
             }}
           >
+            {modo === "entrar" ? (
+            <>
             <h1 className="font-lexend text-white text-[1.75rem] font-bold mb-5 text-center drop-shadow-md">
               Acessar sua conta
             </h1>
@@ -123,13 +127,16 @@ export default function LoginPage() {
 
             <p className="text-center font-lexend text-white/70 text-xs mt-4">
               Não tem conta?{" "}
-              <a
-                href="/cadastro"
+              <button type="button" onClick={() => setModo("cadastrar")}
                 className="text-white font-semibold underline underline-offset-2 hover:text-white/80 transition-colors"
               >
                 Cadastre-se
-              </a>
+              </button>
             </p>
+            </>
+            ) : (
+              <FormCadastro escuro={false} onEntrar={() => setModo("entrar")} />
+            )}
           </div>
         </div>
       </div>
@@ -202,13 +209,13 @@ export default function LoginPage() {
         {/* ── "Login / Register" trigger — bottom-left ── */}
         {!showForm && (
           <div className="absolute bottom-8 left-8 z-30 font-syne font-bold text-white/90 text-5xl tracking-wide">
-            <button onClick={() => setShowForm(true)} className="hover:text-white transition-colors">
+            <button onClick={() => { setModo("entrar"); setShowForm(true); }} className="hover:text-white transition-colors">
               Login
             </button>
             <span className="text-white/90 mx-1">/</span>
-            <Link href="/cadastro" className="hover:text-white transition-colors">
+            <button onClick={() => { setModo("cadastrar"); setShowForm(true); }} className="hover:text-white transition-colors">
               Register
-            </Link>
+            </button>
           </div>
         )}
 
@@ -237,6 +244,10 @@ export default function LoginPage() {
             >
               ×
             </button>
+
+            {modo === "entrar" ? (
+
+            <>
 
             <h1 className="font-lexend text-white text-2xl font-bold mb-6 text-center">
               Acessar sua conta
@@ -292,16 +303,64 @@ export default function LoginPage() {
 
             <p className="text-center font-lexend text-white/50 text-xs mt-5">
               Não tem conta?{" "}
-              <a
-                href="/cadastro"
+              <button type="button" onClick={() => setModo("cadastrar")}
                 className="text-white font-semibold underline underline-offset-2 hover:text-white/70 transition-colors"
               >
                 Cadastre-se
-              </a>
+
+              </button>
             </p>
+
+            </>
+
+            ) : (
+
+              <FormCadastro escuro={true} onEntrar={() => setModo("entrar")} />
+
+            )}
           </div>
         </div>
       </div>
+    </>
+  );
+}
+
+/* ── Criar conta: mesmo painel do login ──
+   Depois de criar a conta, a pessoa segue para o perfil de pele (/cadastro). */
+function FormCadastro({ escuro, onEntrar }: { escuro: boolean; onEntrar: () => void }) {
+  const router = useRouter();
+  const campo = `w-full ${escuro ? "bg-white/[0.10] placeholder-white/40" : "bg-white/[0.12] placeholder-white/50"} border border-white/20 rounded-xl px-4 py-3 text-white font-lexend text-sm outline-none focus:border-white/50 transition-all`;
+  return (
+    <>
+      <h1 className={`font-lexend text-white font-bold text-center ${escuro ? "text-2xl mb-2" : "text-[1.75rem] mb-1 drop-shadow-md"}`}>Criar conta</h1>
+      <p className="text-center font-lexend text-white/60 text-xs mb-5">Seu nome real nunca aparece. Escolha um apelido.</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          router.push("/cadastro");
+        }}
+        className="flex flex-col gap-3"
+      >
+        <input required placeholder="Apelido" className={campo} />
+        <input required type="email" placeholder="E-mail" className={campo} />
+        <input required type="password" minLength={6} placeholder="Senha" className={campo} />
+        <label className="flex items-start gap-2 font-lexend text-[11px] text-white/75">
+          <input required type="checkbox" className="mt-0.5 accent-[#CC0003]" />
+          Aceito as diretrizes: posso criticar qualquer produto, sem ofender pessoas.
+        </label>
+        <button
+          type="submit"
+          className={`mt-1 w-full text-black font-lexend font-bold rounded-xl py-3.5 active:scale-[0.98] transition-all ${escuro ? "bg-white text-lg hover:bg-white/90" : "bg-white/80 text-2xl hover:bg-white"}`}
+        >
+          Criar conta
+        </button>
+      </form>
+      <p className={`text-center font-lexend text-xs mt-4 ${escuro ? "text-white/50" : "text-white/70"}`}>
+        Já tem conta?{" "}
+        <button type="button" onClick={onEntrar} className="text-white font-semibold underline underline-offset-2">
+          Entrar
+        </button>
+      </p>
     </>
   );
 }
