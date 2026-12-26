@@ -184,20 +184,42 @@ export type Grupo = {
   id: string;
   nome: string;
   desafio: { titulo: string; dia: number; total: number };
-  membros: MembroGrupo[];
+  adminId: string;
+  conviteAtivo: boolean;
+  membros: MembroGrupo[]; // em ordem de entrada: o primeiro é o mais antigo
 };
+
+// Regras combinadas: até 5 grupos por pessoa; um check-in vale em todos.
+// Quem cria é admin; só entra por convite; admin remove, passa a administração e desativa o link;
+// qualquer um sai quando quiser; se o admin sai, o membro mais antigo vira admin.
+export const LIMITE_GRUPOS = 5;
 
 export const grupos: Grupo[] = [
   {
     id: "pele-mista",
     nome: "Projeto pele mista",
     desafio: { titulo: "30 dias de protetor solar", dia: 12, total: 30 },
+    adminId: "ana",
+    conviteAtivo: true,
     membros: [
       { usuarioId: "ana", apelido: "Ana P.", feitos: 13, possiveis: 14, sequencia: 21 },
       { usuarioId: "sergio", apelido: "Sergio S.", feitos: 11, possiveis: 14, sequencia: 7 },
       { usuarioId: "brenda", apelido: "Brenda G.", feitos: 6, possiveis: 8, sequencia: 3 },
       { usuarioId: "lu", apelido: "Lu M.", feitos: 9, possiveis: 14, sequencia: 2 },
       { usuarioId: "rafa", apelido: "Rafa T.", feitos: 7, possiveis: 14, sequencia: 1 },
+    ],
+  },
+  {
+    id: "trabalho",
+    nome: "Firma do glow",
+    desafio: { titulo: "Rotina da noite por 21 dias", dia: 5, total: 21 },
+    adminId: "sergio",
+    conviteAtivo: true,
+    membros: [
+      { usuarioId: "sergio", apelido: "Sergio S.", feitos: 11, possiveis: 14, sequencia: 7 },
+      { usuarioId: "brenda", apelido: "Brenda G.", feitos: 12, possiveis: 14, sequencia: 9 },
+      { usuarioId: "caio", apelido: "Caio R.", feitos: 8, possiveis: 14, sequencia: 4 },
+      { usuarioId: "nina", apelido: "Nina F.", feitos: 5, possiveis: 14, sequencia: 0 },
     ],
   },
 ];
