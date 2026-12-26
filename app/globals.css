@@ -36,3 +36,11 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* Pop-up de confirmação e troca de fotos da tela de entrada */
+@keyframes aviso-entrada {
+  0% { opacity: 0; transform: scale(0.85); }
+  12%, 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+.aviso-entrada { animation: aviso-entrada 2.6s ease forwards; }

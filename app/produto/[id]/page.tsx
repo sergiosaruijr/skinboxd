@@ -1,6 +1,7 @@
 import FooterSkinBoxd from "@/components/footer";
 import { Reviews } from "@/components/reviews";
-import { produtos, resenhasDo } from "@/lib/data";
+import { Stars } from "@/components/stars";
+import { mediaNotas, produtos, resenhasDo } from "@/lib/data";
 import Image from "next/image";
 import { BottomNav } from "@/components/bottomNav";
 import { TopBar } from "@/components/topBar";
@@ -14,6 +15,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const produto = produtos.find((p) => p.id === id);
   if (!produto) notFound();
+  const { media, total } = mediaNotas(produto.id);
 
   return (
     <main className="bg-[#D9D9D9] w-full min-h-screen flex flex-col">
@@ -31,6 +33,13 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
             <br />
             {produto.title}
           </h1>
+          <div className="flex items-center gap-2 pt-3">
+            <Stars nota={media} tamanho={20} cor="#CC0003" />
+            <b className="font-lexend-exa text-base text-black">{total ? media.toFixed(1).replace(".", ",") : "–"}</b>
+            <span className="font-lexend-exa text-[11px] text-black/60">
+              ({total} {total === 1 ? "avaliação" : "avaliações"})
+            </span>
+          </div>
           <div className="pt-4 font-syne text-[13px] font-medium text-black">
             {produto.descricao.map((t) => (
               <p key={t}>{t}</p>

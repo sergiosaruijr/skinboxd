@@ -9,6 +9,8 @@ export type PerfilPele = {
   sensivel: boolean;
   preocupacoes: string[];
   ativos: string[]; // vazio = não usa ácido
+  subtom?: string;
+  clima?: string;
 };
 
 export type Usuario = { id: string; apelido: string; pele: PerfilPele };
@@ -79,6 +81,52 @@ export function mediaNotas(produtoId: string) {
   const rs = resenhasDo(produtoId);
   if (rs.length === 0) return { media: 0, total: 0 };
   return { media: rs.reduce((s, r) => s + r.nota, 0) / rs.length, total: rs.length };
+}
+
+// Cada pergunta do perfil tem sua cor, sempre a mesma em todo o app.
+export type GrupoTag = "tipo" | "sensibilidade" | "subtom" | "preocupacoes" | "ativos" | "clima";
+export const GRUPOS_TAG: Record<GrupoTag, { rotulo: string; classe: string }> = {
+  tipo: { rotulo: "Tipo de pele", classe: "bg-[#CC0003] text-white" },
+  sensibilidade: { rotulo: "Sensibilidade", classe: "bg-[#A85A5A] text-white" },
+  subtom: { rotulo: "Subtom", classe: "bg-[#EBCDBE] text-[#6B3A2A]" },
+  preocupacoes: { rotulo: "Cuida de", classe: "bg-[#F6D5D6] text-[#8A1F22]" },
+  ativos: { rotulo: "Ativos em uso", classe: "bg-[#A6E7F9] text-[#1F6577]" },
+  clima: { rotulo: "Clima", classe: "bg-[#E4E4E4] text-[#2D2D2D]" },
+};
+
+export function tagsAgrupadas(p: PerfilPele): { grupo: GrupoTag; itens: string[] }[] {
+  const lista: { grupo: GrupoTag; itens: string[] }[] = [
+    { grupo: "tipo", itens: [`Pele ${p.tipo.toLowerCase()}`] },
+    { grupo: "sensibilidade", itens: [p.sensivel ? "Sensível" : "Não sensível"] },
+    { grupo: "subtom", itens: p.subtom ? [`Subtom ${p.subtom.toLowerCase()}`] : [] },
+    { grupo: "preocupacoes", itens: p.preocupacoes },
+    { grupo: "ativos", itens: p.ativos.length ? p.ativos : ["Sem ácidos"] },
+    { grupo: "clima", itens: p.clima ? [`Clima ${p.clima.toLowerCase()}`] : [] },
+  ];
+  return lista.filter((g) => g.itens.length > 0);
+}
+
+// Respostas do cadastro (listas de texto) <-> perfil de pele.
+export type RespostasPele = Partial<Record<GrupoTag, string[]>>;
+export function perfilDasRespostas(r: RespostasPele): PerfilPele {
+  return {
+    tipo: (r.tipo?.[0] as PerfilPele["tipo"]) ?? "Normal",
+    sensivel: r.sensibilidade?.[0] === "Sensível",
+    subtom: r.subtom?.[0],
+    preocupacoes: r.preocupacoes ?? [],
+    ativos: r.ativos ?? [],
+    clima: r.clima?.[0],
+  };
+}
+export function respostasDoPerfil(p: PerfilPele): RespostasPele {
+  return {
+    tipo: [p.tipo],
+    sensibilidade: [p.sensivel ? "Sensível" : "Não sensível"],
+    subtom: p.subtom ? [p.subtom] : [],
+    preocupacoes: p.preocupacoes,
+    ativos: p.ativos,
+    clima: p.clima ? [p.clima] : [],
+  };
 }
 
 export function tagsDaPele(p: PerfilPele): string[] {

@@ -76,7 +76,7 @@ export function TopBar({ claro = false, voltar = false }: { claro?: boolean; vol
                 <p className="font-lexend-exa text-[10px] text-black/50">Pele mista · Sensível</p>
               </div>
               <Link href="/perfil/sergio" className="block px-4 py-3 font-lexend-exa text-[13px] hover:bg-black/5">Meu perfil</Link>
-              <Link href="/cadastro" className="block px-4 py-3 font-lexend-exa text-[13px] hover:bg-black/5">Editar perfil de pele</Link>
+              <Link href="/rotina" className="block px-4 py-3 font-lexend-exa text-[13px] hover:bg-black/5">Minha rotina</Link>
               <button onClick={() => sair(router)} className="block w-full px-4 py-3 text-left font-lexend-exa text-[13px] font-semibold text-[#CC0003] hover:bg-[#CC0003]/5">
                 Sair
               </button>

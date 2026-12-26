@@ -48,11 +48,11 @@ export function BottomNav() {
   const item = (i: (typeof ITENS)[number]) => {
     const ativo = path === i.href;
     return (
-      <Link key={i.href} href={i.href} className={`flex w-14 flex-col items-center gap-1 ${ativo ? "text-white" : "text-white/60"}`}>
+      <Link key={i.href} href={i.href} className={`flex w-14 flex-col items-center gap-1 py-1 ${ativo ? "text-white" : "text-white/60"}`}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d={i.d} />
         </svg>
-        <span className="font-syne text-[13px] font-semibold">{i.rotulo}</span>
+        <span className="font-syne text-[11px] font-semibold leading-none">{i.rotulo}</span>
       </Link>
     );
   };
@@ -60,18 +60,18 @@ export function BottomNav() {
   return (
     <>
       {aberto && mostrar && (
-        <div className="fixed inset-x-0 bottom-28 z-30 flex justify-center gap-3 md:hidden">
+        <div className="fixed inset-x-0 bottom-24 z-30 flex justify-center gap-3 md:hidden">
           <Link href="/rotina" className="rounded-full bg-[#A6E7F9] px-5 py-2 font-syne font-semibold text-[#2D2D2D] shadow-lg">Check-in</Link>
           <Link href="/skincare" className="rounded-full bg-[#A6E7F9] px-5 py-2 font-syne font-semibold text-[#2D2D2D] shadow-lg">Resenha</Link>
         </div>
       )}
-      <nav className={`fixed inset-x-0 bottom-0 z-20 flex h-[92px] items-center justify-around bg-[#3B2C2C] pb-2 transition-transform duration-300 md:hidden ${mostrar ? "translate-y-0" : "translate-y-full"}`}>
+      <nav className={`fixed inset-x-0 bottom-0 z-20 flex items-center justify-around rounded-t-[22px] bg-[#3B2C2C] px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_#00000030] transition-transform duration-300 md:hidden ${mostrar ? "translate-y-0" : "translate-y-[140%]"}`}>
         {ITENS.slice(0, 2).map(item)}
         <button
           onClick={() => setAberto((v) => !v)}
           aria-label="Nova ação"
           aria-expanded={aberto}
-          className="-mt-5 flex size-[54px] items-center justify-center rounded-full bg-[#A6E7F9] text-3xl text-black shadow-[0_6px_14px_#A6E7F966] transition-transform active:scale-95"
+          className="-mt-7 flex size-[56px] border-4 border-[#3B2C2C] items-center justify-center rounded-full bg-[#A6E7F9] text-3xl text-black shadow-[0_6px_14px_#A6E7F966] transition-transform active:scale-95"
         >
           +
         </button>

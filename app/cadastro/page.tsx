@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { opcoesPele } from "@/lib/data";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { GRUPOS_TAG, opcoesPele, perfilDasRespostas, respostasDoPerfil, tagsAgrupadas, usuarioAtual } from "@/lib/data";
+import { avisar, lerPerfilSalvo, salvarPerfil } from "@/lib/local";
 
 type Chave = keyof typeof opcoesPele;
 
@@ -40,25 +42,53 @@ function Fundo() {
 export default function CadastroPage() {
   const [etapa, setEtapa] = useState(0); // 0..5 = perfil de pele; 6 = resumo (a conta é criada no painel da tela de entrada)
   const [respostas, setRespostas] = useState<Partial<Record<Chave, string[]>>>({});
+  const [editando, setEditando] = useState(false);
+  const router = useRouter();
   const total = PASSOS.length;
 
+  // Ao editar (vindo do perfil), já começa com o que estava escolhido.
+  useEffect(() => {
+    const editar = new URLSearchParams(location.search).has("editar");
+    if (!editar) return;
+    const atual = lerPerfilSalvo() ?? usuarioAtual.pele;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- precisa do navegador (URL e dados salvos)
+    setEditando(true);
+    setRespostas(respostasDoPerfil(atual));
+  }, []);
+
+  function concluir() {
+    const perfil = perfilDasRespostas(respostas);
+    salvarPerfil(perfil);
+    if (editando) {
+      avisar("Perfil atualizado", "Suas tags novas já aparecem nas resenhas.");
+      router.push(`/perfil/${usuarioAtual.id}`);
+    } else {
+      setEtapa(total);
+    }
+  }
+
   if (etapa >= total) {
-    const tags = Object.values(respostas).flat();
+    const grupos = tagsAgrupadas(perfilDasRespostas(respostas));
     return (
       <main className="relative min-h-screen overflow-hidden bg-[#2D2D2D] text-white">
         <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[#CC0003]/40 blur-2xl" />
-        <div className="relative flex min-h-screen flex-col items-center px-7 pb-10 pt-28 text-center">
-          <div className="size-28 rounded-full border-4 border-[#CC0003] bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C]" />
-          <h1 className="pt-6 font-syne text-[30px] font-bold leading-tight">Seu perfil de pele<br />está pronto</h1>
+        <div className="relative flex min-h-screen flex-col items-center px-7 pb-10 pt-24 text-center">
+          <div className="size-24 rounded-full border-4 border-[#CC0003] bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C]" />
+          <h1 className="pt-5 font-syne text-[28px] font-bold leading-tight">Seu perfil de pele<br />está pronto</h1>
           <p className="pt-2 font-lexend-exa text-[11px] text-white/65">É isso que aparece quando alguém toca na sua foto numa resenha.</p>
-          <div className="flex flex-wrap justify-center gap-2 pt-6">
-            {tags.map((t, i) => (
-              <span key={t} className={`rounded-full px-4 py-1.5 font-lexend-exa text-xs font-medium ${i === 0 ? "bg-[#CC0003]" : i % 3 === 1 ? "bg-[#A85A5A]" : "bg-[#A6E7F9] text-[#2B7A90]"}`}>
-                {t}
-              </span>
+          <dl className="mt-6 flex w-full flex-col gap-3 rounded-[22px] bg-white/[0.07] p-4 text-left">
+            {grupos.map((g) => (
+              <div key={g.grupo} className="flex flex-col gap-1.5">
+                <dt className="font-lexend-exa text-[10px] uppercase tracking-widest text-white/50">{GRUPOS_TAG[g.grupo].rotulo}</dt>
+                <dd className="flex flex-wrap gap-1.5">
+                  {g.itens.map((t) => (
+                    <span key={t} className={`rounded-full px-3 py-1 font-lexend-exa text-[11px] font-medium ${GRUPOS_TAG[g.grupo].classe}`}>{t}</span>
+                  ))}
+                </dd>
+              </div>
             ))}
-          </div>
-          <Link href="/home" className="mt-auto flex h-[58px] w-full items-center justify-center rounded-[20px] bg-gradient-to-r from-[#CC0003] to-[#AF0003] font-lexend-exa text-lg font-bold shadow-[0_10px_22px_#CC000355]">
+          </dl>
+          <Link href="/home" className="mt-8 flex h-[58px] w-full items-center justify-center rounded-[20px] bg-gradient-to-r from-[#CC0003] to-[#AF0003] font-lexend-exa text-lg font-bold shadow-[0_10px_22px_#CC000355]">
             Começar a usar
           </Link>
           <button onClick={() => setEtapa(0)} className="pt-4 font-lexend-exa text-xs text-white/60">Revisar respostas</button>
@@ -85,7 +115,7 @@ export default function CadastroPage() {
         <div className="flex items-center justify-between pt-14">
           <span className="font-syne text-[26px] font-extrabold text-[#CC0003]">SKINBOXD</span>
           {!passo.obrigatorio && (
-            <button onClick={() => setEtapa(etapa + 1)} className="font-lexend-exa text-xs text-white/80">Pular</button>
+            <button onClick={() => (etapa === total - 1 ? concluir() : setEtapa(etapa + 1))} className="font-lexend-exa text-xs text-white/80">Pular</button>
           )}
         </div>
 
@@ -131,7 +161,7 @@ export default function CadastroPage() {
                   onClick={() => alternar(op)}
                   aria-pressed={ativa}
                   className={`rounded-full px-5 py-2.5 font-lexend-exa text-[13px] font-medium transition-all active:scale-95 ${
-                    ativa ? "bg-gradient-to-r from-[#CC0003] to-[#A85A5A] shadow-[0_6px_16px_#CC000355]" : "border border-white/20 bg-white/[0.08]"
+                    ativa ? `${GRUPOS_TAG[passo.chave].classe} shadow-[0_6px_16px_#00000055] ring-2 ring-white` : "border border-white/20 bg-white/[0.08]"
                   }`}
                 >
                   {op}
@@ -145,10 +175,10 @@ export default function CadastroPage() {
           <button onClick={() => (etapa === 0 ? history.back() : setEtapa(etapa - 1))} aria-label="Voltar" className="flex size-[58px] items-center justify-center rounded-[20px] bg-white/10 text-2xl">‹</button>
           <button
             disabled={!podeSeguir}
-            onClick={() => setEtapa(etapa + 1)}
+            onClick={() => (etapa === total - 1 ? concluir() : setEtapa(etapa + 1))}
             className="h-[58px] flex-1 rounded-[20px] bg-white/90 font-lexend-exa text-xl font-bold text-[#2D2D2D] transition-all active:scale-[0.98] disabled:opacity-40"
           >
-            {etapa === total - 1 ? "Concluir" : "Próximo"}
+            {etapa === total - 1 ? (editando ? "Salvar" : "Concluir") : "Próximo"}
           </button>
         </div>
       </div>

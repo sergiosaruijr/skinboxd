@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { FundoRotativo } from "@/components/fundoRotativo";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -22,13 +23,7 @@ export default function LoginPage() {
       ───────────────────────────────────────── */}
       <div className="md:hidden relative min-h-screen w-full flex flex-col overflow-hidden bg-black">
         <div className="absolute inset-0 z-0">
-          <Image
-            src="/image/teste-bg8.png"
-            alt="SkinBoxd background"
-            fill
-            priority
-            className="object-cover object-center"
-          />
+          <FundoRotativo alt="SkinBoxd background" imagens={["/image/teste-bg8.png", "/image/teste-bg7.png", "/image/teste-bg11.png", "/image/teste-bg10.png"]} />
           <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-black/70" />
         </div>
 
@@ -147,24 +142,12 @@ export default function LoginPage() {
       <div className="hidden md:flex relative w-screen h-screen overflow-hidden bg-black">
         {/* LEFT photo */}
         <div className="relative flex-1 h-full">
-          <Image
-            src="/image/teste-bg11.png"
-            alt="SkinBoxd esquerda"
-            fill
-            priority
-            className="object-cover object-center"
-          />
+          <FundoRotativo alt="SkinBoxd esquerda" imagens={["/image/teste-bg11.png", "/image/teste-bg7.png"]} />
         </div>
 
         {/* RIGHT photo */}
         <div className="relative flex-1 h-full">
-          <Image
-            src="/image/teste-bg10.png"
-            alt="SkinBoxd direita"
-            fill
-            priority
-            className="object-cover object-center"
-          />
+          <FundoRotativo alt="SkinBoxd direita" atraso={2500} imagens={["/image/teste-bg10.png", "/image/teste-bg8.png"]} />
         </div>
 
         {/* Center divider */}

@@ -11,7 +11,7 @@ export default function MakeupPage() {
       <h1 className="font-syne font-semibold text-2xl px-5 pt-5 text-[#2D2D2D]">
         Maquiagem
       </h1>
-      <div className="grid grid-cols-2 gap-2 gap-y-4 px-5 pt-5">
+      <div className="grid grid-cols-2 gap-2 gap-y-4 px-5 pt-5 pb-28 md:pb-10">
         {produtosDa("makeup").map((product) => {
           const { media, total } = mediaNotas(product.id);
           return (

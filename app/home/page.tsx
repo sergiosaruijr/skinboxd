@@ -47,7 +47,7 @@ export default function HomePage() {
   return (
     <main className="bg-white/85 w-full min-h-screen flex flex-col">
       <TopBar />
-      <div className="grid grid-cols-2 gap-2 gap-y-4 pl-4.5 pr-4.5 pt-7 pb-10">
+      <div className="grid grid-cols-2 gap-2 gap-y-4 pl-4.5 pr-4.5 pt-7 pb-28 md:pb-10">
         {CATEGORIES.map((category, index) => {
           const isLast = index === CATEGORIES.length - 1;
           return (

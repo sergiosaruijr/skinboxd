@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Stars } from "./stars";
-import { mesAno, peleParecida, tagsDaPele, usuarioAtual, usuarios, type Resenha, type Usuario } from "@/lib/data";
+import { mesAno, peleParecida, usuarioAtual, usuarios, type Resenha, type Usuario } from "@/lib/data";
+import { avisar, usePele } from "@/lib/local";
+import { SkinTags } from "./skinTags";
 
 const ROTULOS = ["", "Ruim", "Fraco", "Ok", "Bom!", "Ótimo!"];
-const COR_TAG = ["bg-[#CC0003] text-white", "bg-[#A85A5A] text-white", "bg-[#A6E7F9] text-[#2B7A90]"];
 const chaveLocal = (produtoId: string) => `skinboxd:resenhas:${produtoId}`;
 
 interface ReviewsProps {
@@ -20,6 +21,7 @@ export function Reviews({ produtoId, iniciais }: ReviewsProps) {
   const [soParecidas, setSoParecidas] = useState(false);
   const [previa, setPrevia] = useState<Usuario | null>(null);
   const [minhas, setMinhas] = useState<Resenha[]>([]);
+  const minhaPele = usePele(usuarioAtual.id, usuarioAtual.pele);
 
   // Sem banco ainda: as suas resenhas ficam salvas neste navegador (somem ao "Sair").
   useEffect(() => {
@@ -45,17 +47,18 @@ export function Reviews({ produtoId, iniciais }: ReviewsProps) {
       nota,
       texto: texto.trim(),
       data: new Date().toISOString().slice(0, 10),
-      pele: usuarioAtual.pele,
+      pele: minhaPele,
     };
     salvar([nova, ...minhas]);
     setTexto("");
+    avisar("Resenha publicada", "Obrigado por compartilhar sua opinião!");
   }
 
   const lista = [...minhas, ...iniciais];
-  const visiveis = soParecidas ? lista.filter((r) => peleParecida(r.pele, usuarioAtual.pele)) : lista;
+  const visiveis = soParecidas ? lista.filter((r) => peleParecida(r.pele, minhaPele)) : lista;
 
   return (
-    <section className="px-5 pb-12">
+    <section className="px-5 pb-28 md:pb-12">
       <h2 className="pt-5 font-lexend-exa text-xl font-medium text-black">Sua Avaliação</h2>
 
       <form onSubmit={publicar} className="flex flex-col gap-4 pt-4">
@@ -88,20 +91,32 @@ export function Reviews({ produtoId, iniciais }: ReviewsProps) {
         </button>
       </form>
 
-      <div className="mt-8 flex items-center justify-between border-t border-black/60 pt-4">
-        <h2 className="font-lexend-exa text-lg font-medium text-black">Outras avaliações</h2>
-        <button
-          onClick={() => setSoParecidas((v) => !v)}
-          aria-pressed={soParecidas}
-          className={`shrink-0 whitespace-nowrap rounded-full border border-[#A85A5A] px-3 py-1 font-lexend-exa text-[10px] font-medium ${
-            soParecidas ? "bg-[#A85A5A] text-white" : "text-[#A85A5A]"
-          }`}
-        >
-          Peles como a minha
-        </button>
+      <div className="mt-10 border-t border-black/20 pt-6">
+        <h2 className="font-lexend-exa text-xl font-medium text-black">Outras avaliações</h2>
+        <div className="mt-4 flex rounded-full bg-black/10 p-1" role="tablist" aria-label="Filtrar avaliações">
+          {[
+            { valor: false, rotulo: "Todas" },
+            { valor: true, rotulo: "Peles como a minha" },
+          ].map((op) => (
+            <button
+              key={op.rotulo}
+              role="tab"
+              aria-selected={soParecidas === op.valor}
+              onClick={() => setSoParecidas(op.valor)}
+              className={`flex-1 rounded-full py-2.5 font-lexend-exa text-xs font-medium transition-colors ${
+                soParecidas === op.valor ? "bg-[#2D2D2D] text-white shadow" : "text-black/60"
+              }`}
+            >
+              {op.rotulo}
+            </button>
+          ))}
+        </div>
+        {soParecidas && (
+          <p className="pt-2 font-lexend-exa text-[10px] text-black/50">Mesmo tipo de pele que o seu ou alguma preocupação em comum.</p>
+        )}
       </div>
 
-      <ul className="flex flex-col gap-5 pt-4">
+      <ul className="flex flex-col gap-3 pt-4">
         {visiveis.map((r) => {
           const autor = usuarios.find((u) => u.id === r.autorId);
           const minha = r.id.startsWith("local-");
@@ -147,17 +162,12 @@ export function Reviews({ produtoId, iniciais }: ReviewsProps) {
               <span className="size-16 rounded-full border-[3px] border-[#CC0003] bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C]" />
               <div>
                 <p className="font-syne text-xl font-bold">{previa.apelido}</p>
-                <p className="font-lexend-exa text-[10px] text-white/60">Perfil de pele</p>
+                <p className="font-lexend-exa text-[10px] text-white/60">Perfil de pele hoje</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 pt-4">
-              {tagsDaPele(previa.pele).map((t, i) => (
-                <span key={t} className={`rounded-full px-3.5 py-1.5 font-lexend-exa text-xs font-medium ${COR_TAG[i % 3]}`}>{t}</span>
-              ))}
+            <div className="pt-4">
+              <SkinTags usuarioId={previa.id} pele={previa.pele} />
             </div>
-            {previa.pele.ativos.length > 0 && (
-              <p className="pt-3 font-lexend-exa text-[11px] text-white/70">Ativos em uso: {previa.pele.ativos.join(", ")}</p>
-            )}
             <Link href={`/perfil/${previa.id}`} className="mt-6 flex h-12 items-center justify-center rounded-[16px] bg-white font-lexend-exa text-sm font-bold text-[#2D2D2D]">
               Ver perfil completo
             </Link>
