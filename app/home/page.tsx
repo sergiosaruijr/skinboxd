@@ -2,7 +2,8 @@
 
 import { CategoryCard } from "@/components/categoryCard";
 import FooterSkinBoxd from "@/components/footer";
-import Image from "next/image";
+import { BottomNav } from "@/components/bottomNav";
+import { TopBar } from "@/components/topBar";
 
 const CATEGORIES = [
   {
@@ -44,14 +45,8 @@ const CATEGORIES = [
 
 export default function HomePage() {
   return (
-    <main className="bg-white/85 w-full h-full">
-      <div className="flex justify-between border-b border-[#464141] text-[#2D2D2D] pl-4.5 pr-4.5 pt-14 pb-4">
-        <div className="text-2xl">Menu</div>
-        <div className="font-syne font-extrabold font text-2xl bg-amber-300">
-          SKINBOXD
-        </div>
-        <div className="text-2xl">Foto</div>
-      </div>
+    <main className="bg-white/85 w-full min-h-screen flex flex-col">
+      <TopBar />
       <div className="grid grid-cols-2 gap-2 gap-y-4 pl-4.5 pr-4.5 pt-7 pb-10">
         {CATEGORIES.map((category, index) => {
           const isLast = index === CATEGORIES.length - 1;
@@ -70,6 +65,7 @@ export default function HomePage() {
         })}
       </div>
       <FooterSkinBoxd />
+      <BottomNav />
     </main>
   );
 }

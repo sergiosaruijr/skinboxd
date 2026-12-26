@@ -1,6 +1,7 @@
 "use client";
 
 import { BottomNav } from "@/components/bottomNav";
+import FooterSkinBoxd from "@/components/footer";
 import { TopBar } from "@/components/topBar";
 import { rotinaExemplo, semanaExemplo, sequenciaExemplo } from "@/lib/data";
 import { useState } from "react";
@@ -19,7 +20,7 @@ export default function RotinaPage() {
   const anel = Math.min(100, (sequencia / 30) * 100);
 
   return (
-    <main className="min-h-screen bg-[#F4EFEC] pb-36 text-[#2D2D2D]">
+    <main className="min-h-screen bg-[#F4EFEC] flex flex-col text-[#2D2D2D]">
       <TopBar />
 
       {/* Sequência: anel com dias seguidos e semana */}
@@ -107,6 +108,8 @@ export default function RotinaPage() {
         </button>
         <p className="pt-2 text-center font-lexend-exa text-[10px] text-black/50">Foto opcional e só para o seu grupo.</p>
       </div>
+      <div className="h-28" />
+      <FooterSkinBoxd />
       <BottomNav />
     </main>
   );

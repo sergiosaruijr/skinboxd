@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Destinos do plano: Início, Grupos, + (Check-in ou Resenha), Rotina, Perfil.
 const ITENS = [
@@ -15,6 +15,35 @@ const ITENS = [
 export function BottomNav() {
   const path = usePathname();
   const [aberto, setAberto] = useState(false);
+  const [visivel, setVisivel] = useState(true);
+  const ultimoY = useRef(0);
+  const noRodape = useRef(false);
+
+  // Some ao rolar para baixo, volta ao rolar para cima e fica escondida
+  // enquanto o rodapé está na tela, para os dois não brigarem por espaço.
+  useEffect(() => {
+    const rodape = document.querySelector("footer");
+    const obs = rodape
+      ? new IntersectionObserver(([e]) => {
+          noRodape.current = e.isIntersecting;
+          setVisivel(!e.isIntersecting);
+        })
+      : null;
+    if (rodape && obs) obs.observe(rodape);
+
+    const rolar = () => {
+      const y = window.scrollY;
+      if (!noRodape.current) setVisivel(y < ultimoY.current || y < 80);
+      ultimoY.current = y;
+    };
+    window.addEventListener("scroll", rolar, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", rolar);
+      obs?.disconnect();
+    };
+  }, []);
+
+  const mostrar = visivel || aberto;
 
   const item = (i: (typeof ITENS)[number]) => {
     const ativo = path === i.href;
@@ -30,13 +59,13 @@ export function BottomNav() {
 
   return (
     <>
-      {aberto && (
-        <div className="fixed inset-x-0 bottom-28 z-30 flex justify-center gap-3">
+      {aberto && mostrar && (
+        <div className="fixed inset-x-0 bottom-28 z-30 flex justify-center gap-3 md:hidden">
           <Link href="/rotina" className="rounded-full bg-[#A6E7F9] px-5 py-2 font-syne font-semibold text-[#2D2D2D] shadow-lg">Check-in</Link>
           <Link href="/skincare" className="rounded-full bg-[#A6E7F9] px-5 py-2 font-syne font-semibold text-[#2D2D2D] shadow-lg">Resenha</Link>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex h-[92px] items-center justify-around bg-[#3B2C2C] pb-2">
+      <nav className={`fixed inset-x-0 bottom-0 z-20 flex h-[92px] items-center justify-around bg-[#3B2C2C] pb-2 transition-transform duration-300 md:hidden ${mostrar ? "translate-y-0" : "translate-y-full"}`}>
         {ITENS.slice(0, 2).map(item)}
         <button
           onClick={() => setAberto((v) => !v)}

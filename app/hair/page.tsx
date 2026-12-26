@@ -1,21 +1,13 @@
 import FooterSkinBoxd from "@/components/footer";
+import { BottomNav } from "@/components/bottomNav";
+import { TopBar } from "@/components/topBar";
 import { ProductCard } from "@/components/productCard";
-import Link from "next/link";
 import { mediaNotas, produtosDa } from "@/lib/data";
 
 export default function HairPage() {
   return (
     <main className="bg-white/85 w-full min-h-screen flex flex-col">
-      <div className="flex justify-between border-b border-[#464141] text-[#2D2D2D] pl-4.5 pr-4.5 pt-14 pb-4">
-        <div className="text-2xl">Menu</div>
-        <Link
-          href="/home"
-          className="font-syne font-extrabold font text-2xl bg-amber-300"
-        >
-          SKINBOXD
-        </Link>
-        <div className="text-2xl">Foto</div>
-      </div>
+      <TopBar voltar={true} />
       <h1 className="font-syne font-semibold text-2xl px-5 pt-5 text-[#2D2D2D]">
         Cabelo
       </h1>
@@ -37,6 +29,7 @@ export default function HairPage() {
         })}
       </div>
       <FooterSkinBoxd />
+      <BottomNav />
     </main>
   );
 }

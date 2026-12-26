@@ -1,4 +1,5 @@
 import { BottomNav } from "@/components/bottomNav";
+import FooterSkinBoxd from "@/components/footer";
 import { Stars } from "@/components/stars";
 import { TopBar } from "@/components/topBar";
 import { grupos, mesAno, produtos, resenhas, tagsDaPele, usuarioAtual, usuarios } from "@/lib/data";
@@ -29,12 +30,12 @@ export default async function PerfilPage({ params }: { params: Promise<{ id: str
   ];
 
   return (
-    <main className="min-h-screen bg-[#2D2D2D] pb-32 text-white">
+    <main className="min-h-screen bg-[#2D2D2D] flex flex-col text-white">
       {/* Capa com degradê da marca */}
       <div className="relative h-[230px] bg-[linear-gradient(135deg,#CC0003_0%,#A85A5A_55%,#58C4E2_130%)]">
         <div className="absolute -left-10 top-24 size-40 rounded-full bg-white/10" />
         <div className="absolute right-6 top-10 size-20 rounded-full bg-white/10" />
-        <div className="relative"><TopBar claro /></div>
+        <div className="relative"><TopBar claro voltar /></div>
       </div>
 
       <section className="-mt-[70px] flex flex-col items-center px-6 text-center">
@@ -103,6 +104,8 @@ export default async function PerfilPage({ params }: { params: Promise<{ id: str
           })}
         </ul>
       </section>
+      <div className="h-28" />
+      <FooterSkinBoxd />
       <BottomNav />
     </main>
   );

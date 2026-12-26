@@ -1,4 +1,5 @@
 import { BottomNav } from "@/components/bottomNav";
+import FooterSkinBoxd from "@/components/footer";
 import { ConvidarBotao } from "@/components/convidarBotao";
 import { TopBar } from "@/components/topBar";
 import { grupos, percentual, usuarioAtual, usuarios } from "@/lib/data";
@@ -21,7 +22,7 @@ export default function GruposPage() {
     usuarios.some((u) => u.id === usuarioId) ? <Link href={`/perfil/${usuarioId}`}>{apelido}</Link> : apelido;
 
   return (
-    <main className="min-h-screen bg-[#2D2D2D] pb-36 text-white">
+    <main className="min-h-screen bg-[#2D2D2D] flex flex-col text-white">
       <TopBar claro />
 
       <div className="px-5 pt-6">
@@ -74,6 +75,8 @@ export default function GruposPage() {
         <ConvidarBotao />
         <p className="pt-2 text-center font-lexend-exa text-[10px] text-white/50">Grupos são só por convite. Ninguém te encontra por busca.</p>
       </div>
+      <div className="h-28" />
+      <FooterSkinBoxd />
       <BottomNav />
     </main>
   );

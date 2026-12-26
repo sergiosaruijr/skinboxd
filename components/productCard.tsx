@@ -28,7 +28,7 @@ export function ProductCard({
       className={`flex flex-col relative group overflow-hidden rounded-2xl cursor-pointer w-full ${sizeClassName} border-2`}
     >
       <div className=" flex justify-center items-center">
-        <Image src={imageSrc} alt={altText} width={150} height={150} />
+        <Image src={imageSrc} alt={altText} width={150} height={150} quality={90} sizes="(max-width: 640px) 45vw, 200px" className="aspect-square h-auto w-full object-contain" />
       </div>
       <div className=" flex flex-col gap-3 px-3 py-3">
         <p className="font-syne font-medium text-sm text-black">

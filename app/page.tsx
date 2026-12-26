@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -200,12 +201,15 @@ export default function LoginPage() {
 
         {/* ── "Login / Register" trigger — bottom-left ── */}
         {!showForm && (
-          <button
-            onClick={() => setShowForm(true)}
-            className="absolute bottom-8 left-8 z-30 font-syne font-bold text-white/90 text-5xl hover:text-white transition-colors tracking-wide"
-          >
-            Login<span className="text-white/90 mx-1">/</span>Register
-          </button>
+          <div className="absolute bottom-8 left-8 z-30 font-syne font-bold text-white/90 text-5xl tracking-wide">
+            <button onClick={() => setShowForm(true)} className="hover:text-white transition-colors">
+              Login
+            </button>
+            <span className="text-white/90 mx-1">/</span>
+            <Link href="/cadastro" className="hover:text-white transition-colors">
+              Register
+            </Link>
+          </div>
         )}
 
         {/* ── Slide-up form panel ── */}
