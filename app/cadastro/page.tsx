@@ -72,11 +72,11 @@ export default function CadastroPage() {
     return (
       <main className="relative min-h-screen overflow-hidden bg-[#2D2D2D] text-white">
         <div className="absolute -right-16 -top-16 size-64 rounded-full bg-[#CC0003]/40 blur-2xl" />
-        <div className="relative flex min-h-screen flex-col items-center px-7 pb-10 pt-24 text-center">
-          <div className="size-24 rounded-full border-4 border-[#CC0003] bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C]" />
-          <h1 className="pt-5 font-syne text-[28px] font-bold leading-tight">Seu perfil de pele<br />está pronto</h1>
+        <div className="relative flex min-h-screen flex-col items-center px-7 pb-8 pt-12 text-center">
+          <div className="size-16 rounded-full border-4 border-[#CC0003] bg-gradient-to-br from-[#A85A5A] to-[#3B2C2C]" />
+          <h1 className="pt-3 font-syne text-2xl font-bold leading-tight">Seu perfil de pele está pronto</h1>
           <p className="pt-2 font-lexend-exa text-[11px] text-white/65">É isso que aparece quando alguém toca na sua foto numa resenha.</p>
-          <dl className="mt-6 flex w-full flex-col gap-3 rounded-[22px] bg-white/[0.07] p-4 text-left">
+          <dl className="mt-5 flex w-full flex-col gap-2.5 rounded-[22px] bg-white/[0.07] p-4 text-left">
             {grupos.map((g) => (
               <div key={g.grupo} className="flex flex-col gap-1.5">
                 <dt className="font-lexend-exa text-[10px] uppercase tracking-widest text-white/50">{GRUPOS_TAG[g.grupo].rotulo}</dt>
@@ -88,10 +88,10 @@ export default function CadastroPage() {
               </div>
             ))}
           </dl>
-          <Link href="/home" className="mt-8 flex h-[58px] w-full items-center justify-center rounded-[20px] bg-gradient-to-r from-[#CC0003] to-[#AF0003] font-lexend-exa text-lg font-bold shadow-[0_10px_22px_#CC000355]">
+          <Link href="/home" className="mt-6 flex h-[56px] w-full items-center justify-center rounded-[20px] bg-gradient-to-r from-[#CC0003] to-[#AF0003] font-lexend-exa text-lg font-bold shadow-[0_10px_22px_#CC000355]">
             Começar a usar
           </Link>
-          <button onClick={() => setEtapa(0)} className="pt-4 font-lexend-exa text-xs text-white/60">Revisar respostas</button>
+          <button onClick={() => setEtapa(0)} className="mt-3 h-11 w-full rounded-[18px] border border-white/20 font-lexend-exa text-sm text-white/80">Revisar respostas</button>
         </div>
       </main>
     );

@@ -4,13 +4,27 @@ import { BottomNav } from "@/components/bottomNav";
 import { Camera } from "@/components/camera";
 import FooterSkinBoxd from "@/components/footer";
 import { TopBar } from "@/components/topBar";
-import { rotinaExemplo, semanaExemplo, sequenciaExemplo } from "@/lib/data";
+import { rotinaExemplo, semanaExemplo, sequenciaExemplo, type PassoRotina } from "@/lib/data";
 import { avisar } from "@/lib/local";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const DIAS = ["S", "T", "Q", "Q", "S", "S", "D"];
 type Turno = "manha" | "noite";
 type Checkin = { foto?: string; hora: string };
+type Rotina = Record<Turno, PassoRotina[]>;
+type Dia = { feitos: Record<string, boolean>; checkins: Partial<Record<Turno, Checkin>> };
+
+// Salvo no navegador até o banco entrar: a rotina e o dia de hoje.
+const CHAVE_ROTINA = "skinboxd:rotina";
+const chaveDia = () => `skinboxd:dia:${new Date().toLocaleDateString("sv-SE")}`;
+const CORES = ["#D8F3FB", "#F1E4DF", "#FFF1C9", "#F3D3D3", "#E6E0F5", "#DDF2E3"];
+function ler<T>(chave: string, padrao: T): T {
+  try {
+    return JSON.parse(localStorage.getItem(chave) ?? "null") ?? padrao;
+  } catch {
+    return padrao;
+  }
+}
 
 // Anel do dia: manhã preenche metade, noite completa. Desenhado em SVG para animar.
 function Anel({ manha, noite, tamanho, fino = false, children }: { manha: boolean; noite: boolean; tamanho: number; fino?: boolean; children?: React.ReactNode }) {
@@ -36,11 +50,49 @@ function Anel({ manha, noite, tamanho, fino = false, children }: { manha: boolea
 
 export default function RotinaPage() {
   const [turno, setTurno] = useState<Turno>("manha");
-  const [feitos, setFeitos] = useState<Record<string, boolean>>({});
-  const [checkins, setCheckins] = useState<Partial<Record<Turno, Checkin>>>({});
+  const [rotina, setRotina] = useState<Rotina>(rotinaExemplo);
+  const [dia, setDia] = useState<Dia>({ feitos: {}, checkins: {} });
   const [camera, setCamera] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [novoPasso, setNovoPasso] = useState("");
 
-  const passos = rotinaExemplo[turno];
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- o navegador só pode ser lido depois de montar
+    setRotina(ler(CHAVE_ROTINA, rotinaExemplo));
+    setDia(ler(chaveDia(), { feitos: {}, checkins: {} }));
+  }, []);
+
+  function mudarDia(novo: Dia) {
+    setDia(novo);
+    try {
+      localStorage.setItem(chaveDia(), JSON.stringify(novo));
+    } catch {
+      // Sem espaço para a foto: guarda o check-in sem ela.
+      const semFoto = { ...novo, checkins: Object.fromEntries(Object.entries(novo.checkins).map(([k, v]) => [k, { ...v, foto: undefined }])) };
+      localStorage.setItem(chaveDia(), JSON.stringify(semFoto));
+    }
+  }
+  const setFeitos = (f: (x: Record<string, boolean>) => Record<string, boolean>) => mudarDia({ ...dia, feitos: f(dia.feitos) });
+  const { feitos, checkins } = dia;
+
+  function mudarPassos(lista: PassoRotina[]) {
+    const nova = { ...rotina, [turno]: lista };
+    setRotina(nova);
+    localStorage.setItem(CHAVE_ROTINA, JSON.stringify(nova));
+  }
+  function adicionar(e: React.FormEvent) {
+    e.preventDefault();
+    if (!novoPasso.trim()) return;
+    mudarPassos([...passos, { nome: novoPasso.trim(), cor: CORES[passos.length % CORES.length] }]);
+    setNovoPasso("");
+  }
+  function mover(i: number, d: -1 | 1) {
+    const l = [...passos];
+    [l[i], l[i + d]] = [l[i + d], l[i]];
+    mudarPassos(l);
+  }
+
+  const passos = rotina[turno];
   const chave = (i: number) => `${turno}-${i}`;
   const qtdFeitos = passos.filter((_, i) => feitos[chave(i)]).length;
   const diaCompleto = !!checkins.manha && !!checkins.noite;
@@ -50,9 +102,8 @@ export default function RotinaPage() {
   function registrar(foto?: string) {
     const agora = { foto, hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) };
     const novos = { ...checkins, [turno]: agora };
-    setCheckins(novos);
+    mudarDia({ checkins: novos, feitos: { ...feitos, ...Object.fromEntries(passos.map((_, i) => [chave(i), true])) } });
     setCamera(false);
-    setFeitos((f) => ({ ...f, ...Object.fromEntries(passos.map((_, i) => [chave(i), true])) }));
     if (novos.manha && novos.noite) avisar("Dia completo!", `${sequenciaExemplo + 1} dias seguidos. Continue assim!`);
     else avisar(`Check-in da ${nomeTurno} feito`, turno === "manha" ? "Metade do dia concluída. À noite tem mais!" : "Falta só o check-in da manhã.");
   }
@@ -65,8 +116,8 @@ export default function RotinaPage() {
       <section className="mx-5 mt-4 rounded-[28px] bg-[#2D2D2D] p-5 text-white shadow-[0_14px_30px_#2D2D2D40]">
         <div className="flex items-center gap-5">
           <Anel manha={!!checkins.manha} noite={!!checkins.noite} tamanho={108}>
-            <b className="font-lexend-exa text-[30px] leading-none">{sequencia}</b>
-            <span className="pt-1 font-lexend-exa text-[9px] text-white/70">dias seguidos</span>
+            <b className="font-lexend-exa text-[28px] leading-none">{sequencia}</b>
+            <span className="pt-1 text-center font-lexend-exa text-[8px] leading-tight text-white/70">dias<br />seguidos</span>
           </Anel>
           <div>
             <h1 className="font-syne text-[22px] font-bold leading-tight">Sua constância</h1>
@@ -115,10 +166,45 @@ export default function RotinaPage() {
 
       <div className="flex items-baseline justify-between px-6 pt-5">
         <h2 className="font-syne text-lg font-bold">Passos da {nomeTurno}</h2>
-        <span className="font-lexend-exa text-[11px] text-black/50">{qtdFeitos}/{passos.length} feitos</span>
+        <div className="flex items-center gap-3">
+          {!editando && <span className="font-lexend-exa text-[11px] text-black/50">{qtdFeitos}/{passos.length} feitos</span>}
+          <button onClick={() => setEditando((v) => !v)} className="rounded-full bg-[#2D2D2D] px-3 py-1 font-lexend-exa text-[11px] font-semibold text-white">
+            {editando ? "Pronto" : "Editar"}
+          </button>
+        </div>
       </div>
 
-      <ul className="flex flex-col gap-3 px-5 pt-3">
+      {editando ? (
+        <div className="px-5 pt-3">
+          <ul className="flex flex-col gap-2">
+            {passos.map((p, i) => (
+              <li key={i} className="flex items-center gap-2 rounded-[18px] bg-white p-2">
+                <span className="size-3 shrink-0 rounded-full" style={{ background: p.cor }} />
+                <input
+                  value={p.nome}
+                  onChange={(e) => mudarPassos(passos.map((x, k) => (k === i ? { ...x, nome: e.target.value } : x)))}
+                  aria-label={`Passo ${i + 1}`}
+                  className="min-w-0 flex-1 bg-transparent px-1 py-2 font-lexend-exa text-[13px] outline-none"
+                />
+                <button disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir" className="size-8 rounded-full bg-black/5 disabled:opacity-30">↑</button>
+                <button disabled={i === passos.length - 1} onClick={() => mover(i, 1)} aria-label="Descer" className="size-8 rounded-full bg-black/5 disabled:opacity-30">↓</button>
+                <button onClick={() => mudarPassos(passos.filter((_, k) => k !== i))} aria-label="Remover" className="size-8 rounded-full bg-[#CC0003]/10 text-[#CC0003]">×</button>
+              </li>
+            ))}
+          </ul>
+          <form onSubmit={adicionar} className="mt-3 flex gap-2">
+            <input
+              value={novoPasso}
+              onChange={(e) => setNovoPasso(e.target.value)}
+              placeholder="Novo passo (ex.: Sérum de vitamina C)"
+              className="min-w-0 flex-1 rounded-[16px] border border-black/15 bg-white px-4 py-3 font-lexend-exa text-[12px] outline-none"
+            />
+            <button className="rounded-[16px] bg-[#CC0003] px-4 font-lexend-exa text-sm font-bold text-white">+</button>
+          </form>
+          <p className="pt-2 font-lexend-exa text-[10px] text-black/50">Com o banco, cada passo poderá ser ligado a um produto do catálogo.</p>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-3 px-5 pt-3">
         {passos.map((p, i) => {
           const ok = feitos[chave(i)];
           return (
@@ -135,6 +221,7 @@ export default function RotinaPage() {
           );
         })}
       </ul>
+      )}
 
       <div className="px-5 pt-6">
         {checkins[turno] ? (

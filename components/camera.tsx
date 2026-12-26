@@ -30,9 +30,9 @@ export function Camera({ titulo, onFoto, onSemFoto, onFechar }: { titulo: string
     if (!v || !v.videoWidth) return;
     const c = document.createElement("canvas");
     const lado = Math.min(v.videoWidth, v.videoHeight);
-    c.width = c.height = 720;
-    c.getContext("2d")!.drawImage(v, (v.videoWidth - lado) / 2, (v.videoHeight - lado) / 2, lado, lado, 0, 0, 720, 720);
-    setFoto(c.toDataURL("image/jpeg", 0.85));
+    c.width = c.height = 480;
+    c.getContext("2d")!.drawImage(v, (v.videoWidth - lado) / 2, (v.videoHeight - lado) / 2, lado, lado, 0, 0, 480, 480);
+    setFoto(c.toDataURL("image/jpeg", 0.8));
   }
 
   return (
