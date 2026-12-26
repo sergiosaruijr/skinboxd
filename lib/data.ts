@@ -1,0 +1,101 @@
+// Dados de exemplo enquanto o banco (Supabase) não está conectado.
+// A resenha guarda o perfil de pele do autor no dia em que foi escrita,
+// porque a pele muda com o tempo (estação, ácido novo, etc.).
+
+export type CategoriaId = "makeup" | "skincare" | "hair" | "perfume";
+
+export type PerfilPele = {
+  tipo: "Oleosa" | "Mista" | "Seca" | "Normal";
+  sensivel: boolean;
+  preocupacoes: string[];
+  ativos: string[]; // vazio = não usa ácido
+};
+
+export type Usuario = { id: string; apelido: string; pele: PerfilPele };
+
+export type Produto = {
+  id: string;
+  brand: string;
+  title: string;
+  categoria: CategoriaId;
+  imageSrc: string;
+  descricao: string[];
+};
+
+export type Resenha = {
+  id: string;
+  produtoId: string;
+  autorId: string;
+  nota: number;
+  texto: string;
+  data: string; // ISO, ex.: 2020-01-15
+  pele: PerfilPele;
+};
+
+export const usuarios: Usuario[] = [
+  { id: "ana", apelido: "Ana P.", pele: { tipo: "Oleosa", sensivel: false, preocupacoes: ["Acne"], ativos: [] } },
+  { id: "sergio", apelido: "Sergio S.", pele: { tipo: "Mista", sensivel: true, preocupacoes: ["Acne"], ativos: ["Ácido salicílico"] } },
+  { id: "brenda", apelido: "Brenda G.", pele: { tipo: "Seca", sensivel: false, preocupacoes: ["Desidratação"], ativos: ["Retinol"] } },
+];
+
+// Usuário "logado" de exemplo, usado no filtro "Peles como a minha".
+export const usuarioAtual = usuarios[1];
+
+export const produtos: Produto[] = [
+  {
+    id: "fenty-fat-water",
+    brand: "Fenty Skin",
+    title: "Fat Water",
+    categoria: "skincare",
+    imageSrc: "/image/product-skincare2.webp",
+    descricao: [
+      "O Fat Water Pore-Refining Toner Serum, de Fenty Skin, é um sérum tônico que combina tratamento e tonificação em um único passo, ajudando a refinar a aparência dos poros, uniformizar o tom da pele e proporcionar hidratação sem ressecar.",
+      "Com textura encorpada e de rápida absorção, atua suavizando a pele e promovendo um aspecto mais equilibrado, luminoso e revitalizado.",
+    ],
+  },
+  { id: "bt-plush", brand: "Bruna Tavares", title: "BT-PLUSH", categoria: "makeup", imageSrc: "/image/product-makeup.png", descricao: ["Descrição de exemplo até o catálogo real ser cadastrado."] },
+  { id: "wella-nutri-enrich", brand: "Wella", title: "Nutri Enrich", categoria: "hair", imageSrc: "/image/product-hair2.png", descricao: ["Descrição de exemplo até o catálogo real ser cadastrado."] },
+  { id: "granado-rosa-sublime", brand: "Granado", title: "Rosa Sublime", categoria: "perfume", imageSrc: "/image/product-perfume2.png", descricao: ["Descrição de exemplo até o catálogo real ser cadastrado."] },
+];
+
+const pele = (id: string) => usuarios.find((u) => u.id === id)!.pele;
+
+export const resenhas: Resenha[] = [
+  { id: "r1", produtoId: "fenty-fat-water", autorId: "ana", nota: 4, texto: "Melhor tônico que já utilizei, só não gostei tanto do cheiro.", data: "2020-01-15", pele: pele("ana") },
+  { id: "r2", produtoId: "fenty-fat-water", autorId: "sergio", nota: 4, texto: "Gostei muito, porém pós barba arde um pouco.", data: "2020-07-10", pele: pele("sergio") },
+  { id: "r3", produtoId: "fenty-fat-water", autorId: "brenda", nota: 4, texto: "Achei a embalagem e proposta boa, mas não hidratou tanto quanto gostaria, irei testar a outra versão.", data: "2020-12-02", pele: pele("brenda") },
+  { id: "r4", produtoId: "bt-plush", autorId: "ana", nota: 5, texto: "Não transfere e dura o dia todo.", data: "2021-03-20", pele: pele("ana") },
+];
+
+export function produtosDa(categoria: CategoriaId) {
+  return produtos.filter((p) => p.categoria === categoria);
+}
+
+export function resenhasDo(produtoId: string) {
+  return resenhas.filter((r) => r.produtoId === produtoId);
+}
+
+export function mediaNotas(produtoId: string) {
+  const rs = resenhasDo(produtoId);
+  if (rs.length === 0) return { media: 0, total: 0 };
+  return { media: rs.reduce((s, r) => s + r.nota, 0) / rs.length, total: rs.length };
+}
+
+export function tagsDaPele(p: PerfilPele): string[] {
+  return [
+    `Pele ${p.tipo.toLowerCase()}`,
+    ...(p.sensivel ? ["Sensível"] : []),
+    ...p.preocupacoes,
+    p.ativos.length ? "Uso de ácido" : "Não uso ácido",
+  ];
+}
+
+// "Parecida" = mesmo tipo de pele ou alguma preocupação em comum.
+export function peleParecida(a: PerfilPele, b: PerfilPele) {
+  return a.tipo === b.tipo || a.preocupacoes.some((x) => b.preocupacoes.includes(x));
+}
+
+const meses = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+export function mesAno(iso: string) {
+  return `${meses[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+}

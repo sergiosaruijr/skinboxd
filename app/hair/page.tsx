@@ -1,44 +1,7 @@
 import FooterSkinBoxd from "@/components/footer";
 import { ProductCard } from "@/components/productCard";
 import Link from "next/link";
-
-const PRODUCTS = [
-  {
-    id: "1",
-    title: "Nutri Enrich",
-    imageSrc: "/image/product-hair2.png",
-    altText: "Categoria Hair",
-    brand: "Wella",
-  },
-  {
-    id: "2",
-    title: "Nutri Enrich",
-    imageSrc: "/image/product-hair2.png",
-    altText: "Categoria Hair",
-    brand: "Wella",
-  },
-  {
-    id: "3",
-    title: "Nutri Enrich",
-    imageSrc: "/image/product-hair2.png",
-    altText: "Categoria Hair",
-    brand: "Wella",
-  },
-  {
-    id: "4",
-    title: "Nutri Enrich",
-    imageSrc: "/image/product-hair2.png",
-    altText: "Categoria Hair",
-    brand: "Wella",
-  },
-  {
-    id: "5",
-    title: "Nutri Enrich",
-    imageSrc: "/image/product-hair2.png",
-    altText: "Categoria Hair",
-    brand: "Wella",
-  },
-];
+import { mediaNotas, produtosDa } from "@/lib/data";
 
 export default function HairPage() {
   return (
@@ -57,14 +20,18 @@ export default function HairPage() {
         Cabelo
       </h1>
       <div className="grid grid-cols-2 gap-2 gap-y-4 px-5 pt-5 pb-10">
-        {PRODUCTS.map((product) => {
+        {produtosDa("hair").map((product) => {
+          const { media, total } = mediaNotas(product.id);
           return (
             <ProductCard
               key={product.id}
               title={product.title}
               imageSrc={product.imageSrc}
               brand={product.brand}
-              altText={product.altText}
+              altText={`${product.brand} ${product.title}`}
+              href={`/produto/${product.id}`}
+              nota={media}
+              totalAvaliacoes={total}
             />
           );
         })}

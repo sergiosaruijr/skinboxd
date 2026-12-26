@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Stars } from "./stars";
 
 interface ProductCardProps {
   title: string;
@@ -6,6 +8,9 @@ interface ProductCardProps {
   altText: string;
   brand: string;
   sizeClassName?: string;
+  href?: string;
+  nota?: number;
+  totalAvaliacoes?: number;
 }
 
 export function ProductCard({
@@ -14,8 +19,11 @@ export function ProductCard({
   altText,
   brand,
   sizeClassName = "",
+  href,
+  nota = 0,
+  totalAvaliacoes = 0,
 }: ProductCardProps) {
-  return (
+  const card = (
     <div
       className={`flex flex-col relative group overflow-hidden rounded-2xl cursor-pointer w-full ${sizeClassName} border-2`}
     >
@@ -28,11 +36,15 @@ export function ProductCard({
           <br />
           {title}
         </p>
-        <div className="flex justify-between text-[#7C7C7C]">
-          <p>Estrelas</p>
-          <p>Avaliacao</p>
+        <div className="flex items-center justify-between gap-2 text-[#7C7C7C]">
+          <Stars nota={nota} />
+          <p className="whitespace-nowrap font-lexend-exa text-[8px]">
+            ({totalAvaliacoes} {totalAvaliacoes === 1 ? "avaliação" : "avaliações"})
+          </p>
         </div>
       </div>
     </div>
   );
+
+  return href ? <Link href={href}>{card}</Link> : card;
 }

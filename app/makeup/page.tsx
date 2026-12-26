@@ -1,44 +1,7 @@
 import FooterSkinBoxd from "@/components/footer";
 import { ProductCard } from "@/components/productCard";
 import Link from "next/link";
-
-const PRODUCTS = [
-  {
-    id: "1",
-    title: "BT-PLUSH",
-    imageSrc: "/image/product-makeup.png",
-    altText: "Categoria Maquiagem",
-    brand: "Bruna Tavares",
-  },
-  {
-    id: "2",
-    title: "BT-PLUSH",
-    imageSrc: "/image/product-makeup.png",
-    altText: "Categoria Maquiagem",
-    brand: "Bruna Tavares",
-  },
-  {
-    id: "3",
-    title: "BT-PLUSH",
-    imageSrc: "/image/product-makeup.png",
-    altText: "Categoria Maquiagem",
-    brand: "Bruna Tavares",
-  },
-  {
-    id: "4",
-    title: "BT-PLUSH",
-    imageSrc: "/image/product-makeup.png",
-    altText: "Categoria Maquiagem",
-    brand: "Bruna Tavares",
-  },
-  {
-    id: "5",
-    title: "BT-PLUSH",
-    imageSrc: "/image/product-makeup.png",
-    altText: "Categoria Maquiagem",
-    brand: "Bruna Tavares",
-  },
-];
+import { mediaNotas, produtosDa } from "@/lib/data";
 
 export default function MakeupPage() {
   return (
@@ -57,14 +20,18 @@ export default function MakeupPage() {
         Maquiagem
       </h1>
       <div className="grid grid-cols-2 gap-2 gap-y-4 px-5 pt-5">
-        {PRODUCTS.map((product) => {
+        {produtosDa("makeup").map((product) => {
+          const { media, total } = mediaNotas(product.id);
           return (
             <ProductCard
               key={product.id}
               title={product.title}
               imageSrc={product.imageSrc}
               brand={product.brand}
-              altText={product.altText}
+              altText={`${product.brand} ${product.title}`}
+              href={`/produto/${product.id}`}
+              nota={media}
+              totalAvaliacoes={total}
             />
           );
         })}

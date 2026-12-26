@@ -1,44 +1,7 @@
 import FooterSkinBoxd from "@/components/footer";
 import { ProductCard } from "@/components/productCard";
 import Link from "next/link";
-
-const PRODUCTS = [
-  {
-    id: "1",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "2",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "3",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "4",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "5",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-];
+import { mediaNotas, produtosDa } from "@/lib/data";
 
 export default function HairPage() {
   return (
@@ -57,14 +20,18 @@ export default function HairPage() {
         Perfume
       </h1>
       <div className="grid grid-cols-2 gap-2 gap-y-4 px-5 pt-5 pb-10">
-        {PRODUCTS.map((product) => {
+        {produtosDa("perfume").map((product) => {
+          const { media, total } = mediaNotas(product.id);
           return (
             <ProductCard
               key={product.id}
               title={product.title}
               imageSrc={product.imageSrc}
               brand={product.brand}
-              altText={product.altText}
+              altText={`${product.brand} ${product.title}`}
+              href={`/produto/${product.id}`}
+              nota={media}
+              totalAvaliacoes={total}
             />
           );
         })}
