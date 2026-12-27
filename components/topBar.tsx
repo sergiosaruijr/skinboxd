@@ -40,7 +40,7 @@ export function TopBar({ claro = false, voltar = false }: { claro?: boolean; vol
   }, []);
 
   return (
-    <header className={`relative z-30 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pb-3 pt-14 md:pb-5 md:pt-8 ${cor}`}>
+    <header className={`relative z-30 flex w-full items-center justify-between px-5 pb-3 pt-14 md:px-12 md:pb-5 md:pt-8 ${cor}`}>
       {voltar ? (
         <button onClick={() => router.back()} aria-label="Voltar" className="flex size-11 md:size-12 items-center justify-center rounded-full bg-black/10 backdrop-blur">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
