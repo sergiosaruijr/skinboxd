@@ -7,14 +7,6 @@ import { BottomNav } from "@/components/bottomNav";
 import { TopBar } from "@/components/topBar";
 import { notFound } from "next/navigation";
 
-// Foto de capa (desktop) por categoria, as mesmas do início.
-const CAPA: Record<string, string> = {
-  makeup: "/image/teste-bg7.png",
-  skincare: "/image/teste-bg11.png",
-  hair: "/image/cabelo-teste.jpeg",
-  perfume: "/image/perfume.jpeg",
-};
-
 export function generateStaticParams() {
   return produtos.map((p) => ({ id: p.id }));
 }
@@ -31,10 +23,13 @@ export default async function ProdutoPage({ params }: { params: Promise<{ id: st
         <TopBar voltar />
       </div>
 
-      {/* Desktop: capa larga no estilo Letterboxd, com a foto da categoria */}
+      {/* Desktop: capa larga no estilo Letterboxd, feita da própria foto do produto */}
       <div className="relative hidden h-[420px] overflow-hidden bg-[#2D2D2D] md:block" aria-hidden>
-        <Image src={CAPA[produto.categoria]} alt="" fill sizes="100vw" quality={85} priority className="object-cover object-[center_35%]" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,#2D2D2D_0%,transparent_30%,transparent_70%,#2D2D2D_100%)] opacity-80" />
+        <Image src={produto.imageSrc} alt="" fill sizes="100vw" quality={60} className="scale-125 object-cover opacity-70 blur-2xl saturate-150" />
+        <div className="absolute inset-y-0 left-1/2 w-[min(900px,70vw)] -translate-x-1/2">
+          <Image src={produto.imageSrc} alt="" fill sizes="900px" quality={90} className="object-contain object-center py-10 opacity-90 drop-shadow-[0_30px_40px_#00000080]" />
+        </div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,#2D2D2D_100%)] opacity-70" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#D9D9D9]" />
       </div>
 
