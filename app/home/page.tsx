@@ -2,7 +2,8 @@
 
 import { CategoryCard } from "@/components/categoryCard";
 import FooterSkinBoxd from "@/components/footer";
-import Image from "next/image";
+import { BottomNav } from "@/components/bottomNav";
+import { TopBar } from "@/components/topBar";
 
 const CATEGORIES = [
   {
@@ -35,24 +36,18 @@ const CATEGORIES = [
   },
   {
     id: "rot",
-    title: "Rotina",
+    title: "Minha rotina",
     imageSrc: "/image/rotina.png",
-    altText: "Categoria Rotina",
-    urlPage: "/makeup",
+    altText: "Minha rotina",
+    urlPage: "/rotina",
   },
 ];
 
 export default function HomePage() {
   return (
-    <main className="bg-white/85 w-full h-full">
-      <div className="flex justify-between border-b border-[#464141] text-[#2D2D2D] pl-4.5 pr-4.5 pt-14 pb-4">
-        <div className="text-2xl">Menu</div>
-        <div className="font-syne font-extrabold font text-2xl bg-amber-300">
-          SKINBOXD
-        </div>
-        <div className="text-2xl">Foto</div>
-      </div>
-      <div className="grid grid-cols-2 gap-2 gap-y-4 pl-4.5 pr-4.5 pt-7 pb-10">
+    <main className="bg-white/85 w-full min-h-screen flex flex-col">
+      <TopBar />
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-2 gap-y-4 pl-4.5 pr-4.5 pt-7 pb-28 md:grid-cols-4 md:gap-4 md:pb-14">
         {CATEGORIES.map((category, index) => {
           const isLast = index === CATEGORIES.length - 1;
           return (
@@ -62,7 +57,7 @@ export default function HomePage() {
               imageSrc={category.imageSrc}
               altText={category.altText}
               sizeClassName={
-                isLast ? "col-span-2 aspect-[2/1] h-44" : "aspect-[3/4]"
+                isLast ? "col-span-2 aspect-[2/1] h-44 md:col-span-4 md:aspect-auto md:h-56" : "aspect-[3/4] md:aspect-[4/5]"
               }
               urlPage={category.urlPage}
             />
@@ -70,6 +65,7 @@ export default function HomePage() {
         })}
       </div>
       <FooterSkinBoxd />
+      <BottomNav />
     </main>
   );
 }

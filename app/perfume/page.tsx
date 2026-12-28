@@ -1,75 +1,35 @@
 import FooterSkinBoxd from "@/components/footer";
+import { BottomNav } from "@/components/bottomNav";
+import { TopBar } from "@/components/topBar";
 import { ProductCard } from "@/components/productCard";
-import Link from "next/link";
-
-const PRODUCTS = [
-  {
-    id: "1",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "2",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "3",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "4",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-  {
-    id: "5",
-    title: "Rosa Sublime",
-    imageSrc: "/image/product-perfume2.png",
-    altText: "Categoria Perfume",
-    brand: "Granado",
-  },
-];
+import { mediaNotas, produtosDa } from "@/lib/data";
 
 export default function HairPage() {
   return (
     <main className="bg-white/85 w-full min-h-screen flex flex-col">
-      <div className="flex justify-between border-b border-[#464141] text-[#2D2D2D] pl-4.5 pr-4.5 pt-14 pb-4">
-        <div className="text-2xl">Menu</div>
-        <Link
-          href="/home"
-          className="font-syne font-extrabold font text-2xl bg-amber-300"
-        >
-          SKINBOXD
-        </Link>
-        <div className="text-2xl">Foto</div>
-      </div>
-      <h1 className="font-syne font-semibold text-2xl px-5 pt-5 text-[#2D2D2D]">
+      <TopBar voltar={true} />
+      <h1 className="mx-auto w-full max-w-6xl font-syne font-semibold text-2xl md:text-3xl px-5 pt-5 text-[#2D2D2D]">
         Perfume
       </h1>
-      <div className="grid grid-cols-2 gap-2 gap-y-4 px-5 pt-5 pb-10">
-        {PRODUCTS.map((product) => {
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-2 gap-y-4 px-5 pt-5 pb-28 md:grid-cols-4 md:gap-5 lg:grid-cols-5 md:pb-14">
+        {produtosDa("perfume").map((product) => {
+          const { media, total } = mediaNotas(product.id);
           return (
             <ProductCard
               key={product.id}
               title={product.title}
               imageSrc={product.imageSrc}
               brand={product.brand}
-              altText={product.altText}
+              altText={`${product.brand} ${product.title}`}
+              href={`/produto/${product.id}`}
+              nota={media}
+              totalAvaliacoes={total}
             />
           );
         })}
       </div>
       <FooterSkinBoxd />
+      <BottomNav />
     </main>
   );
 }

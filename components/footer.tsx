@@ -1,6 +1,6 @@
 const FooterSkinBoxd = () => {
   return (
-    <footer>
+    <footer className="mt-auto">
       <div className="w-full sm:h-[260px] bg-black/90 flex flex-col sm:justify-between sm:items-center border-0 sm:flex-row pt-15 px-5">
         {/* esquerda */}
         <div className="flex flex-col sm:ml-12 mx-6 pb-10  pr-2">
